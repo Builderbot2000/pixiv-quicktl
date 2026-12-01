@@ -1,5 +1,7 @@
 {
   "name": "pixiv-quicktl",
+  "version": "1.0.0",
+  "description": "Chrome extension: right-click a Pixiv image to translate it with Google Translate",
   "private": true,
   "type": "module",
   "scripts": {

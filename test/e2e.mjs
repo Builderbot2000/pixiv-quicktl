@@ -6,6 +6,7 @@ import path from "node:path";
 import os from "node:os";
 import fs from "node:fs";
 import https from "node:https";
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { findChrome } from "./chrome-path.mjs";
 
@@ -76,7 +77,16 @@ async function t(name, fn) {
 }
 
 // One local HTTPS server impersonates all three hosts (via --host-resolver-rules).
+// Throwaway self-signed cert for the fake hosts, generated on first run (gitignored).
 const certDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "certs");
+if (!fs.existsSync(path.join(certDir, "key.pem"))) {
+  fs.mkdirSync(certDir, { recursive: true });
+  execFileSync("openssl", [
+    "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "3650", "-subj", "/CN=ptx-test",
+    "-keyout", path.join(certDir, "key.pem"), "-out", path.join(certDir, "cert.pem"),
+    "-addext", "subjectAltName=DNS:translate.google.com,DNS:www.pixiv.net,DNS:i.pximg.net",
+  ], { stdio: "ignore" });
+}
 const server = https.createServer({
   key: fs.readFileSync(path.join(certDir, "key.pem")),
   cert: fs.readFileSync(path.join(certDir, "cert.pem")),

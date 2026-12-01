@@ -1,3 +1,4 @@
 node_modules/
 test/live-out/
 dist/
+test/certs/
